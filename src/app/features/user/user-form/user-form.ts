@@ -167,8 +167,9 @@ export class UserFormComponent implements OnInit {
     this.saving = true;
     this.cdr.markForCheck();
 
-    // Solo enviar component_ids si el rol NO es admin
-    const componentIds = this.selectedRoleIsAdmin ? undefined : this.selectedComponentIds;
+    // Se envía para todos los roles: en admin/monitor no limita el acceso,
+    // pero define en qué componentes aparecen como responsables de planes.
+    const componentIds = this.selectedComponentIds;
 
     if (this.isEdit) {
       const payload: UserUpdateRequest = {
