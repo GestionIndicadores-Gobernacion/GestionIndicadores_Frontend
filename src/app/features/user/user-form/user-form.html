@@ -136,8 +136,10 @@
         </div>
       </section>
 
-      <!-- COMPONENTES — solo si el rol NO es admin -->
-      <section *ngIf="form.role_id && !selectedRoleIsAdmin">
+      <!-- COMPONENTES — para todos los roles. En admin/monitor no restringe el
+           acceso (ya ven todo); solo define en qué componentes aparecen como
+           responsables al crear planes de acción. -->
+      <section *ngIf="form.role_id">
         <div class="h-[3px] w-full rounded-t-xl" style="background:linear-gradient(90deg,#1B3A6B,#2d5fa8,#1B3A6B);">
         </div>
         <div class="rounded-b-xl overflow-hidden border" style="border-color:#D6E0F0;background:white;">
@@ -154,7 +156,9 @@
                   Componentes asignados
                 </span>
                 <p class="text-[10.5px] mt-0.5" style="color:#8A9DC0;">
-                  El usuario solo podrá acceder a los componentes seleccionados
+                  {{ selectedRoleIsAdmin
+                    ? 'Componentes en los que aparecerá como responsable de planes de acción'
+                    : 'El usuario solo podrá acceder a los componentes seleccionados' }}
                 </p>
               </div>
             </div>
@@ -206,6 +210,7 @@
         <lucide-icon name="info" [size]="16" [strokeWidth]="2" color="#0284C7"></lucide-icon>
         <p class="text-[12px]" style="color:#0369A1;">
           Los administradores y monitores tienen acceso a <strong>todos los componentes</strong> automáticamente.
+          Marca arriba solo los componentes en los que deben aparecer como responsables.
         </p>
       </div>
 
