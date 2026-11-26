@@ -40,6 +40,7 @@ export class AdminSupportComponent extends SupportChatBase
   statusFilter: TicketStatus | '' = '';
   adminUnread = 0;
   private adminUnreadSub: Subscription | null = null;
+  private queryParamSub: Subscription | null = null;
 
   // ───── Detalle / Chat ─────
   selected: TicketDetail | null = null;
@@ -71,17 +72,28 @@ export class AdminSupportComponent extends SupportChatBase
   ngOnInit(): void {
     this.refreshList();
     this.adminUnreadSub = this.support.adminUnreadCount.subscribe(n => {
+      // Si entró algo nuevo (ticket o mensaje de usuario), la lista también
+      // debe mostrarlo sin pulsar "Actualizar".
+      const grew = n > this.adminUnread;
       this.adminUnread = n;
+      if (grew) this.refreshList();
       this.cdr.markForCheck();
     });
     this.support.fetchAdminUnreadCount();
-    const initialId = this.route.snapshot.queryParamMap.get('ticketId');
-    if (initialId) this.openTicket(+initialId);
+    // Suscripción (no snapshot): si el admin ya está en /support y abre una
+    // notificación de otro ticket, la ruta se reutiliza y solo cambia el query
+    // param; con el snapshot ese ticket nunca se abría.
+    this.queryParamSub = this.route.queryParamMap.subscribe(params => {
+      const id = Number(params.get('ticketId'));
+      if (!id || id === this.selected?.id || id === this.loadingTicketId) return;
+      this.openTicket(id);
+    });
   }
 
   ngOnDestroy(): void {
     this.stopChatPolling();
     this.adminUnreadSub?.unsubscribe();
+    this.queryParamSub?.unsubscribe();
   }
 
   ngAfterViewChecked(): void {
@@ -111,15 +123,20 @@ export class AdminSupportComponent extends SupportChatBase
   }
 
   // ───── Detalle ─────
+  /** Ticket en carga, para no pedirlo dos veces (clic + cambio de URL). */
+  private loadingTicketId: number | null = null;
+
   openTicket(id: number): void {
     this.stopChatPolling();
     this.selected = null;
     this.isLoadingDetail = true;
+    this.loadingTicketId = id;
     this.cdr.markForCheck();
     this.support.getTicket(id).subscribe({
       next: (t) => {
         this.selected = t;
         this.isLoadingDetail = false;
+        this.loadingTicketId = null;
         this.shouldScrollChat = true;
         this.startChatPolling();
         // Abrir marca leído en backend (mensajes de usuario + notificaciones);
@@ -138,6 +155,7 @@ export class AdminSupportComponent extends SupportChatBase
       },
       error: () => {
         this.isLoadingDetail = false;
+        this.loadingTicketId = null;
         this.toast.error('No se pudo abrir el ticket.');
       },
     });

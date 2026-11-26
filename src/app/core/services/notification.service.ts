@@ -69,9 +69,18 @@ export class NotificationService implements OnDestroy {
     if (this.pollSub) return;
     this.pollSub = interval(30_000).pipe(
       switchMap(() => this.http.get<{ unread_count: number }>(`${this.api}/count`))
-    ).subscribe(res => {
-      this.unreadCount$.next(res.unread_count);
-    });
+    ).subscribe(res => this.applyCount(res.unread_count));
+  }
+
+  /**
+   * Publica el contador y, si cambió respecto al último conocido, recarga la
+   * lista: así la campana muestra la notificación nueva sin esperar a que el
+   * usuario la vuelva a abrir.
+   */
+  private applyCount(count: number): void {
+    const changed = count !== this.unreadCount$.value;
+    this.unreadCount$.next(count);
+    if (changed) this.fetchAll();
   }
 
   private pauseInterval(): void {
@@ -87,9 +96,7 @@ export class NotificationService implements OnDestroy {
   }
 
   fetchCount(): void {
-    this.http.get<{ unread_count: number }>(`${this.api}/count`).subscribe(res => {
-      this.unreadCount$.next(res.unread_count);
-    });
+    this.http.get<{ unread_count: number }>(`${this.api}/count`).subscribe(res => this.applyCount(res.unread_count));
   }
 
   fetchAll(): void {
