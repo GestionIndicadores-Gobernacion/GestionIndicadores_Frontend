@@ -305,7 +305,7 @@
             rows="2"
             placeholder="Escribe tu mensaje o pega una imagen..."
             (paste)="onReplyPaste($event)"
-            (keydown.enter)="$event.preventDefault(); sendReply()"></textarea>
+            (keydown.enter)="onReplyEnter($event)"></textarea>
           <button
             type="button"
             class="support-btn support-btn--primary support-btn--icon"

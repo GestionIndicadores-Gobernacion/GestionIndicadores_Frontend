@@ -195,6 +195,23 @@ export abstract class SupportChatBase {
     this.lightboxImage = null;
   }
 
+  // ───── Teclado del campo de respuesta ─────
+  /**
+   * Enter (sin modificadores) en el campo de respuesta.
+   * - Con teclado físico: envía; Shift+Enter hace salto de línea (Angular no
+   *   dispara `keydown.enter` con modificadores).
+   * - En pantallas táctiles no hay Shift, así que Enter hace salto de línea y
+   *   solo el botón Responder/Enviar envía.
+   * - Durante la composición de un IME, Enter confirma el texto y no envía.
+   */
+  onReplyEnter(event: Event): void {
+    const e = event as KeyboardEvent;
+    if (e.isComposing) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) return;
+    e.preventDefault();
+    this.sendReply();
+  }
+
   // ───── Envío optimista ─────
   sendReply(): void {
     const ticket = this.chatTicket;

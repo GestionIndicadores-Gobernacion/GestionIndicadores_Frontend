@@ -17,7 +17,9 @@
 }
 
 .admin-support {
-  padding: 24px;
+  /* El borde inferior reserva el espacio del FAB de soporte (fixed, abajo a la
+     derecha) para que no tape la caja de respuesta ni el botón Responder. */
+  padding: 24px 24px var(--support-fab-clearance, 78px);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -166,7 +168,7 @@
 .ticket-row__id { font-size: 10px; color: var(--as-muted); font-weight: 700; }
 .ticket-row__date { font-size: 10px; color: var(--as-muted); margin-left: auto; }
 .ticket-row__title { font-size: 12.5px; font-weight: 600; color: var(--as-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
-.ticket-row__author { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--as-muted); }
+.ticket-row__author { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--as-muted); min-width: 0; overflow-wrap: anywhere; }
 .ticket-row__preview { font-size: 11px; color: var(--as-muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* STATUS CHIPS */
@@ -191,13 +193,19 @@
   background: linear-gradient(180deg, #F8FAFD 0%, #ffffff 100%);
 }
 .detail-header__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.detail-header__heading { flex: 1; min-width: 0; }
 .detail-header__id { font-size: 10px; font-weight: 700; color: var(--as-muted); letter-spacing: 0.5px; text-transform: uppercase; }
-.detail-header__title { font-size: 16px; font-weight: 700; color: var(--as-text); margin: 2px 0 0; line-height: 1.3; }
-.detail-header__close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--as-border); background: var(--as-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.detail-header__title {
+  font-size: 16px; font-weight: 700; color: var(--as-text); margin: 2px 0 0; line-height: 1.3;
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.detail-header__close { flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--as-border); background: var(--as-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .detail-header__close:hover { background: #E4ECF7; }
+.detail-header__close-icon--narrow { display: none; }
 
 .detail-header__meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
-.detail-header__meta > span { font-size: 11.5px; color: var(--as-muted); display: inline-flex; align-items: center; gap: 4px; }
+.detail-header__meta > span { font-size: 11.5px; color: var(--as-muted); display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 
 .detail-header__url { margin-top: 8px; font-size: 11px; color: var(--as-muted); display: inline-flex; align-items: center; gap: 6px; word-break: break-all; }
 
@@ -391,6 +399,7 @@
 }
 .detail-reply__textarea {
   flex: 1;
+  min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
   border-radius: 10px;
@@ -404,6 +413,7 @@
 .detail-reply__textarea:focus { outline: none; border-color: var(--as-primary-2); box-shadow: 0 0 0 3px rgba(45,95,168,0.15); }
 
 .detail-reply__btn {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -441,8 +451,48 @@
   gap: 6px;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE
+   ≤960px: patrón lista/detalle. Apilar ambos paneles dentro de una altura fija
+   dejaba el detalle con el espacio sobrante (cortado y sin caja de respuesta),
+   así que se muestra uno u otro: la lista, o el ticket abierto a altura completa
+   con su botón de volver. */
 @media (max-width: 960px) {
-  .admin-support__layout { grid-template-columns: 1fr; }
-  .admin-support__list { max-height: 280px; }
+  .admin-support__layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .admin-support:not(.admin-support--detail-open) .admin-support__detail,
+  .admin-support--detail-open .admin-support__list { display: none; }
+  .detail-header__close-icon--wide { display: none; }
+  .detail-header__close-icon--narrow { display: inline-flex; }
+}
+
+/* ≤640px: en el ticket abierto la conversación ocupa toda la vista (el
+   encabezado de la página y los filtros no aplican al detalle). */
+@media (max-width: 640px) {
+  .admin-support { padding: 16px 12px var(--support-fab-clearance, 72px); gap: 12px; }
+  .admin-support__header { align-items: flex-start; }
+  .admin-support__title { font-size: 18px; }
+  .admin-support__refresh { flex-shrink: 0; }
+  .admin-support--detail-open .admin-support__header,
+  .admin-support--detail-open .admin-support__filters { display: none; }
+
+  .detail-header { padding: 12px 14px; }
+  .detail-header__title { font-size: 14px; -webkit-line-clamp: 3; }
+  .detail-header__meta { gap: 4px 10px; margin-top: 8px; }
+  .detail-header__url { display: flex; max-width: 100%; }
+  .detail-header__url-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: normal; }
+  /* Estado: los 4 botones en una sola fila para dejarle alto al chat. */
+  .detail-header__status { margin-top: 10px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .status-selector { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .status-option { padding: 6px 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail-messages { padding: 12px; }
+  .chat-bubble { max-width: 88%; }
+  .chat-bubble__image { width: 110px; height: 110px; }
+  .detail-reply { padding: 10px; gap: 8px; }
+  /* 16px evita el zoom automático de iOS Safari al enfocar el campo. */
+  .detail-reply__textarea { font-size: 16px; }
+}
+
+@media (max-width: 400px) {
+  .detail-reply__btn { padding: 10px 12px; }
+  .detail-reply__btn-label { display: none; }
+  .status-option { font-size: 10.5px; padding: 6px 2px; }
 }

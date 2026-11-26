@@ -13,8 +13,8 @@
 /* ───── FAB ───── */
 .support-fab {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  right: var(--support-fab-offset, 22px);
+  bottom: var(--support-fab-offset, 22px);
   z-index: 9998;
   display: inline-flex;
   align-items: center;
@@ -82,11 +82,12 @@
 
 .support-panel {
   position: fixed;
-  right: 22px;
-  bottom: 86px;
+  right: var(--support-fab-offset, 22px);
+  bottom: var(--support-fab-clearance, 86px);
   z-index: 9999;
   width: min(440px, calc(100vw - 32px));
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - var(--support-fab-clearance, 86px) - 24px);
+  max-height: calc(100dvh - var(--support-fab-clearance, 86px) - 24px);
   display: flex;
   flex-direction: column;
   background: #ffffff;
@@ -581,6 +582,12 @@
 /* ───── Responsive ───── */
 @media (max-width: 540px) {
   .support-fab__label { display: none; }
-  .support-fab { padding: 12px; right: 16px; bottom: 16px; }
-  .support-panel { right: 12px; left: 12px; width: auto; bottom: 78px; max-height: calc(100vh - 100px); }
+  .support-fab { padding: 12px; }
+  .support-panel {
+    right: 12px; left: 12px; width: auto;
+    max-height: calc(100vh - var(--support-fab-clearance) - 16px);
+    max-height: calc(100dvh - var(--support-fab-clearance) - 16px);
+  }
+  /* 16px evita el zoom automático de iOS Safari al enfocar el campo. */
+  .support-textarea { font-size: 16px; }
 }
