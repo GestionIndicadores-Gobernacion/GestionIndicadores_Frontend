@@ -102,7 +102,12 @@ export class SupportButtonComponent extends SupportChatBase
       this.support.startPolling(this.isAdminUser);
     }
     this.unreadSub = this.support.unreadCount.subscribe(n => {
+      const grew = n > this.ownerUnread;
       this.ownerUnread = n;
+      // Con la lista "Mis reportes" abierta, mostrar el contador nuevo del ticket.
+      if (grew && this.isOpen && this.view === 'tabs' && this.tab === 'mine') {
+        this.loadTicketsIfNeeded(true);
+      }
       this.cdr.markForCheck();
     });
     this.adminUnreadSub = this.support.adminUnreadCount.subscribe(n => {

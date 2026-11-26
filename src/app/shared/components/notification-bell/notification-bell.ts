@@ -1,6 +1,6 @@
 // shared/components/notification-bell/notification-bell.ts
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
@@ -28,13 +28,23 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     private router: Router,
     private supportPanel: SupportPanelService,
     private auth: AuthService,
+    private cdr: ChangeDetectorRef,
   ) { }
 
   ngOnInit(): void {
     this.notifService.startPolling();
     this.subs.push(
-      this.notifService.unreadCount.subscribe(c => this.unreadCount = c),
-      this.notifService.notifications.subscribe(n => this.notifications = n),
+      // La app es zoneless: asignar un campo dentro de un subscribe no repinta
+      // por sí solo. Sin markForCheck la campana solo se actualizaba cuando
+      // otro componente provocaba un ciclo de detección.
+      this.notifService.unreadCount.subscribe(c => {
+        this.unreadCount = c;
+        this.cdr.markForCheck();
+      }),
+      this.notifService.notifications.subscribe(n => {
+        this.notifications = n;
+        this.cdr.markForCheck();
+      }),
     );
   }
 
