@@ -9,6 +9,21 @@ button {
     cursor: pointer;
 }
 
+/* Botón flotante de soporte (app-support-button): posición y tamaño como
+ * tokens globales para que las páginas con contenido anclado al borde
+ * inferior (p. ej. la caja de respuesta del Centro de soporte) reserven
+ * espacio con --support-fab-clearance en vez de quedar tapadas por el FAB. */
+:root {
+    --support-fab-offset: 22px;   /* distancia a los bordes derecho/inferior */
+    --support-fab-height: 46px;   /* alto del FAB (padding 12px + icono 22px) */
+    --support-fab-clearance: calc(var(--support-fab-offset) + var(--support-fab-height) + 10px);
+}
+@media (max-width: 540px) {
+    :root {
+        --support-fab-offset: 16px;
+    }
+}
+
 /* Quitar el rectángulo de focus que Chrome pinta sobre los <path> del SVG
  * de Leaflet al hacer click en un municipio. La regla está global porque
  * Leaflet crea los paths fuera del scope de ViewEncapsulation. */

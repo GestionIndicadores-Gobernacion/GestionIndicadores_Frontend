@@ -1,4 +1,4 @@
-<div class="admin-support">
+<div class="admin-support" [class.admin-support--detail-open]="selected || isLoadingDetail">
 
   <!-- HEADER -->
   <div class="admin-support__header">
@@ -103,12 +103,13 @@
         <!-- Header detalle -->
         <header class="detail-header">
           <div class="detail-header__top">
-            <div>
+            <div class="detail-header__heading">
               <div class="detail-header__id">Reporte #{{ selected.id }}</div>
-              <h2 class="detail-header__title">{{ selected.title }}</h2>
+              <h2 class="detail-header__title" [attr.title]="selected.title">{{ selected.title }}</h2>
             </div>
-            <button class="detail-header__close" (click)="closeDetail()" aria-label="Cerrar">
-              <lucide-icon name="x" [size]="18" [strokeWidth]="2" color="#1B3A6B"></lucide-icon>
+            <button class="detail-header__close" (click)="closeDetail()" aria-label="Cerrar reporte" title="Cerrar">
+              <lucide-icon class="detail-header__close-icon--wide" name="x" [size]="18" [strokeWidth]="2" color="#1B3A6B"></lucide-icon>
+              <lucide-icon class="detail-header__close-icon--narrow" name="arrow-left" [size]="18" [strokeWidth]="2" color="#1B3A6B"></lucide-icon>
             </button>
           </div>
 
@@ -127,9 +128,9 @@
             </span>
           </div>
 
-          <div class="detail-header__url" *ngIf="selected.current_url">
+          <div class="detail-header__url" *ngIf="selected.current_url" [attr.title]="selected.current_url">
             <lucide-icon name="external-link" [size]="12" [strokeWidth]="2" color="#4A6A9B"></lucide-icon>
-            {{ selected.current_url }}
+            <span class="detail-header__url-text">{{ selected.current_url }}</span>
           </div>
 
           <div class="detail-header__status">
@@ -218,14 +219,15 @@
               maxlength="4000"
               placeholder="Escribe una respuesta o pega una imagen..."
               (paste)="onReplyPaste($event)"
-              (keydown.enter)="$event.preventDefault(); sendReply()"></textarea>
+              (keydown.enter)="onReplyEnter($event)"></textarea>
             <button
               class="detail-reply__btn"
+              aria-label="Responder"
               (click)="sendReply()"
               [disabled]="!canSendReply">
               <lucide-icon *ngIf="!isReplying" name="send" [size]="14" [strokeWidth]="2" color="#ffffff"></lucide-icon>
               <span *ngIf="isReplying" class="detail-reply__spinner"></span>
-              Responder
+              <span class="detail-reply__btn-label">Responder</span>
             </button>
           </div>
         </div>
